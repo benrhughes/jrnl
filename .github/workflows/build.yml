@@ -58,6 +58,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force release-assets | Out-Null
+          Copy-Item -Path copyright.txt `
+            -Destination "artifacts/${{ matrix.rid }}/copyright.txt"
           Compress-Archive `
             -Path "artifacts/${{ matrix.rid }}/*" `
             -DestinationPath "release-assets/${{ matrix.archive }}"
