@@ -19,15 +19,15 @@ jobs:
           - name: macOS (Apple Silicon)
             os: macos-15
             rid: osx-arm64
-            archive: jrnl-osx-arm64.tar.gz
+            archive: jrnl-osx-arm64.zip
           - name: macOS (Intel)
             os: macos-15-intel
             rid: osx-x64
-            archive: jrnl-osx-x64.tar.gz
+            archive: jrnl-osx-x64.zip
           - name: Linux (x64)
             os: ubuntu-24.04
             rid: linux-x64
-            archive: jrnl-linux-x64.tar.gz
+            archive: jrnl-linux-x64.zip
           - name: Windows (x64)
             os: windows-2022
             rid: win-x64
@@ -35,10 +35,10 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.400
 
@@ -50,16 +50,7 @@ jobs:
           --self-contained true
           --output "artifacts/${{ matrix.rid }}"
 
-      - name: Package (macOS and Linux)
-        if: matrix.rid != 'win-x64'
-        shell: bash
-        run: |
-          mkdir -p release-assets
-          tar -czf "release-assets/${{ matrix.archive }}" \
-            -C "artifacts/${{ matrix.rid }}" .
-
-      - name: Package (Windows)
-        if: matrix.rid == 'win-x64'
+      - name: Package
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force release-assets | Out-Null
@@ -68,7 +59,7 @@ jobs:
             -DestinationPath "release-assets/${{ matrix.archive }}"
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: jrnl-${{ matrix.rid }}
           path: release-assets/${{ matrix.archive }}
@@ -83,7 +74,7 @@ jobs:
 
     steps:
       - name: Download release assets
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           pattern: jrnl-*
           path: release-assets
