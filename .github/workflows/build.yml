@@ -17,11 +17,11 @@ jobs:
       matrix:
         include:
           - name: macOS (Apple Silicon)
-            os: macos-14
+            os: macos-15
             rid: osx-arm64
             archive: jrnl-osx-arm64.tar.gz
           - name: macOS (Intel)
-            os: macos-14
+            os: macos-15-intel
             rid: osx-x64
             archive: jrnl-osx-x64.tar.gz
           - name: Linux (x64)
