@@ -7,13 +7,13 @@ public static class Utils
 {
     public static string EnsureJournalFile(DateTime date)
     {
-        var dateInfo = new DateInfo(date);
+        DateInfo dateInfo = new(date);
 
         Directory.CreateDirectory($"{dateInfo.Year}/{dateInfo.Month}");
 
         if (!File.Exists((string?)dateInfo.FilePath))
         {
-            File.WriteAllText(dateInfo.FilePath, dateInfo.Header);
+            File.WriteAllLines(dateInfo.FilePath, [dateInfo.Header, Environment.NewLine]);
             Log($"Created new journal file: {dateInfo.FilePath}");
         }
 
@@ -25,7 +25,7 @@ public static class Utils
         var editorPath = Environment.GetEnvironmentVariable("EDITOR");
         if (string.IsNullOrWhiteSpace(editorPath))
         {
-            Err("Jrnl requires the EDITOR environment variable to be set to the path of the text editor you would like to use");
+            Fatal("Jrnl requires the EDITOR environment variable to be set to the path of the text editor you would like to use.");
         }
 
         using var process = Process.Start(new ProcessStartInfo
@@ -38,9 +38,9 @@ public static class Utils
         process?.WaitForExit();
     }
 
-    public static void Err(string msg)
+    public static void Fatal(string msg)
     {
-        Log($"!!ERROR!! : {msg}");
+        Console.Error.WriteLine($"ERROR: {msg}");
         Environment.Exit(1);
     }
 

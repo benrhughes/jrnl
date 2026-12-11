@@ -1,14 +1,11 @@
 namespace jrnl;
 
-using System.Reflection.Emit;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks.Dataflow;
 using static jrnl.Utils;
 
 public class Commands
 {
     /// <summary>
-    /// Create a journal entry for today
+    /// Create or open a journal entry for today.
     /// </summary>
     public void Today()
     {
@@ -16,7 +13,7 @@ public class Commands
     }
 
     /// <summary>
-    /// Create a journal entry for yesterday
+    /// Create or open a journal entry for yesterday.
     /// </summary>
     public void Yesterday()
     {
@@ -24,22 +21,23 @@ public class Commands
     }
 
     /// <summary>
-    /// Create a journal entry for a specific date (use `jrnl for --date 2026-10-18`)
+    /// Create or open a journal entry for a specific date (use `jrnl for --date 2026-10-18`).
     /// </summary>
     /// <param name="date"></param>
     public void For(string date)
     {
         if (!DateTime.TryParse(date, out var parsedDate))
         {
-            Err("Invalid date format. Try yyyy-MM-dd");
+            Fatal("Invalid date format. Try yyyy-MM-dd");
         }
 
         LaunchEditor(EnsureJournalFile(parsedDate));
     }
 
     /// <summary>
-    /// Show all the journal entries for the current date from previous years
+    /// Show all the journal entries for the current date from previous years, or optionally specify a date.
     /// </summary>
+    /// <param name="date"></param>
     public void OnThisDay(DateTime? date = null)
     {
         date ??= DateTime.Now;
@@ -75,7 +73,7 @@ public class Commands
     }
 
     /// <summary>
-    /// Finds all journal files that do not have a date heading and adds it, based on the filename.
+    /// Ensures all files that match the yyyy-MM-dd.md pattern start with a date header.
     /// </summary>
     public void FixHeaders()
     {
@@ -122,25 +120,27 @@ public class Commands
     {
         outputDir ??= "fixed-names";
 
-        string[] modernFiles = [
+        string[] correctlyNamedFiles = [
             .. Directory.EnumerateFiles(Directory.GetCurrentDirectory(), $"????-??-??.md", SearchOption.AllDirectories)];
 
-        foreach(var file in modernFiles)
+        // copy corectly named files into the new folder hierarchy
+        foreach(var file in correctlyNamedFiles)
         {
             DateInfo dateInfo = new(ParseFileDate(file)!.Value);
             Directory.CreateDirectory($"{outputDir}/{dateInfo.DirectoryPath}");
             File.Copy(file, $"{outputDir}/{dateInfo.FilePath}");
         }
 
-        string[] legacyFiles = [
+        string[] incorrectlyNamedFiles = [
             .. Directory.EnumerateFiles(Directory.GetCurrentDirectory(), $"????????.md", SearchOption.AllDirectories),
             .. Directory.EnumerateFiles(Directory.GetCurrentDirectory(), $"????????-*.md", SearchOption.AllDirectories)
         ];
 
-        var legacyFilesByDate = legacyFiles.Select(x => (Date: ParseLegacyFileDate(x), File: x))
+        // group the files by date so that we can concatenate dupliates
+        var incorrectFilesByDate = incorrectlyNamedFiles.Select(x => (Date: ParseLegacyFileDate(x), File: x))
             .ToLookup(x => x.Date);
 
-        foreach (var grp in legacyFilesByDate)
+        foreach (var grp in incorrectFilesByDate)
         {
             if(grp.Key is null)
             {
@@ -159,6 +159,7 @@ public class Commands
             }
             else
             {
+                // concatenate the files
                 string content = string.Empty;
                 foreach (var part in grp)
                 {
