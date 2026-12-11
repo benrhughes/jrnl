@@ -1,0 +1,1 @@
+`jrnl` is a cross platform, command line app for managing daily markdown journal entries. 
