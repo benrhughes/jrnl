@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 
 namespace jrnl;
 
@@ -10,15 +11,13 @@ public static class Utils
 
         Directory.CreateDirectory($"{dateInfo.Year}/{dateInfo.Month}");
 
-        var filePath = $"{dateInfo.Year}/{dateInfo.Month}/{dateInfo.Year}-{dateInfo.Month}-{dateInfo.Day}.md";
-
-        if (!File.Exists(filePath))
+        if (!File.Exists((string?)dateInfo.FilePath))
         {
-            File.WriteAllText(filePath, dateInfo.Header);
-            Log($"Created new journal file: {filePath}");
+            File.WriteAllText(dateInfo.FilePath, dateInfo.Header);
+            Log($"Created new journal file: {dateInfo.FilePath}");
         }
 
-        return filePath;
+        return dateInfo.FilePath;
     }
 
     public static void LaunchEditor(string filePath)
@@ -46,4 +45,26 @@ public static class Utils
     }
 
     public static void Log(string msg) => Console.WriteLine(msg);
+
+    public static DateTime? ParseFileDate(string file)
+    {
+        var dateString = Path.GetFileNameWithoutExtension(file);
+        return DateTime.TryParseExact(
+                    dateString,
+                    "yyyy-MM-dd",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out var date) ? date : null;
+    }
+
+    public static DateTime? ParseLegacyFileDate(string file)
+    {
+        var dateString = Path.GetFileNameWithoutExtension(file)[..8];
+        return DateTime.TryParseExact(
+                    dateString[..8],
+                    "yyyyMMdd",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out var date) ? date : null;
+    }
 }

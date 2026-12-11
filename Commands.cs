@@ -1,5 +1,10 @@
 namespace jrnl;
 
+using System.Reflection.Emit;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks.Dataflow;
+using static jrnl.Utils;
+
 public class Commands
 {
     /// <summary>
@@ -7,8 +12,7 @@ public class Commands
     /// </summary>
     public void Today()
     {
-        var path = Utils.EnsureJournalFile(DateTime.Now);
-        Utils.LaunchEditor(path);
+        LaunchEditor(EnsureJournalFile(DateTime.Now));
     }
 
     /// <summary>
@@ -16,8 +20,7 @@ public class Commands
     /// </summary>
     public void Yesterday()
     {
-        var path = Utils.EnsureJournalFile(DateTime.Now.AddDays(-1));
-        Utils.LaunchEditor(path);
+        LaunchEditor(EnsureJournalFile(DateTime.Now.AddDays(-1)));
     }
 
     /// <summary>
@@ -28,11 +31,10 @@ public class Commands
     {
         if (!DateTime.TryParse(date, out var parsedDate))
         {
-            Utils.Err("Invalid date format. Try yyyy-MM-dd");
+            Err("Invalid date format. Try yyyy-MM-dd");
         }
 
-        var path = Utils.EnsureJournalFile(parsedDate);
-        Utils.LaunchEditor(path);
+        LaunchEditor(EnsureJournalFile(parsedDate));
     }
 
     /// <summary>
@@ -41,15 +43,16 @@ public class Commands
     public void OnThisDay(DateTime? date = null)
     {
         date ??= DateTime.Now;
-        var dateInfo = new DateInfo(date.Value);
+        DateInfo dateInfo = new(date.Value);
 
         string[] files = [
             ..Directory.EnumerateFiles( Directory.GetCurrentDirectory(), $"*-{dateInfo.Month}-{dateInfo.Day}.md", SearchOption.AllDirectories)
+            .Where(x => !Path.GetFileNameWithoutExtension(x).Equals($"{dateInfo.Year}-{dateInfo.Month}-{dateInfo.Day}")) // exclude today's entry
             .Order()];
 
         if (files.Length == 0)
         {
-            Utils.Log($"No previous entries for {dateInfo.Day}/{dateInfo.Month} were found");
+            Log($"No previous entries for {dateInfo.Day}/{dateInfo.Month} were found");
             Environment.Exit(0);
         }
 
@@ -66,7 +69,7 @@ public class Commands
             }
         }
 
-        Utils.LaunchEditor(tmpFile);
+        LaunchEditor(tmpFile);
 
         File.Delete(tmpFile);
     }
@@ -74,7 +77,7 @@ public class Commands
     /// <summary>
     /// Finds all journal files that do not have a date heading and adds it, based on the filename.
     /// </summary>
-    public void AddMissingHeaders()
+    public void FixHeaders()
     {
         string[] files = [
             .. Directory.EnumerateFiles(Directory.GetCurrentDirectory(), $"????-??-??.md", SearchOption.AllDirectories)
@@ -82,24 +85,91 @@ public class Commands
 
         foreach (var file in files)
         {
-            Utils.Log($"Reading {file}");
-
-            var dateString = Path.GetFileNameWithoutExtension(file);
-            if (!DateTime.TryParse(dateString, out var date))
+            var date = ParseFileDate(file);
+            if(date is null)
             {
                 continue;
             }
-            
-            var dateInfo = new DateInfo(date);
 
-            var contents = File.ReadAllLines(file);
+            DateInfo dateInfo = new(date.Value);
 
-            if (contents.All(x => !x.Contains(dateInfo.Header.Trim())))
+            var contents = File.ReadAllLines(file).ToList();
+
+            while(contents.FirstOrDefault()?.Length == 0
+                || contents.FirstOrDefault()?.StartsWith("# ") == true)
             {
-                Utils.Log($"Adding header to {file}");
-                File.WriteAllLines(file, [dateInfo.Header, .. contents]);
+                contents.RemoveAt(0);
+            }
+
+            if (contents.Count() == 0)
+            {
+                continue;
+            }
+
+            if (contents.FirstOrDefault() != dateInfo.Header)
+            {
+                Log($"Adding header to {file}");
+                string[] output = [dateInfo.Header, string.Empty, .. contents];
+                File.WriteAllLines(file, output);
             }
         }
     }
 
+    /// <summary>
+    /// Copies files to a new directory, structuring and naming them based on the date parsed from their filename.
+    /// </summary>
+    public void FixFileNames(string? outputDir = null)
+    {
+        outputDir ??= "fixed-names";
+
+        string[] modernFiles = [
+            .. Directory.EnumerateFiles(Directory.GetCurrentDirectory(), $"????-??-??.md", SearchOption.AllDirectories)];
+
+        foreach(var file in modernFiles)
+        {
+            DateInfo dateInfo = new(ParseFileDate(file)!.Value);
+            Directory.CreateDirectory($"{outputDir}/{dateInfo.DirectoryPath}");
+            File.Copy(file, $"{outputDir}/{dateInfo.FilePath}");
+        }
+
+        string[] legacyFiles = [
+            .. Directory.EnumerateFiles(Directory.GetCurrentDirectory(), $"????????.md", SearchOption.AllDirectories),
+            .. Directory.EnumerateFiles(Directory.GetCurrentDirectory(), $"????????-*.md", SearchOption.AllDirectories)
+        ];
+
+        var legacyFilesByDate = legacyFiles.Select(x => (Date: ParseLegacyFileDate(x), File: x))
+            .ToLookup(x => x.Date);
+
+        foreach (var grp in legacyFilesByDate)
+        {
+            if(grp.Key is null)
+            {
+                Log($"{grp.First().File} could not be parsed to a date");
+                continue;
+            }
+
+            DateInfo dateInfo = new(grp.Key.Value);
+
+            Directory.CreateDirectory($"{outputDir}/{dateInfo.DirectoryPath}");
+            var outputPath = $"{outputDir}/{dateInfo.FilePath}";
+
+            if (grp.Count() == 1)
+            {
+                File.Copy(grp.First().File, outputPath);
+            }
+            else
+            {
+                string content = string.Empty;
+                foreach (var part in grp)
+                {
+                    content += File.ReadAllText(part.File) + Environment.NewLine;
+                }
+
+                File.WriteAllText(outputPath, content);
+                Log($"Combined multiple files into {Path.GetFileName(outputPath)}");
+            }
+        }
+
+        Log($"Files copied with the correct name and directory structure to {outputDir}");
+    }
 }
