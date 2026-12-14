@@ -35,3 +35,34 @@
    ```sh
    jrnl --help
    ```
+
+## Install on Linux
+
+1. Open the [latest release](https://github.com/benrhughes/jrnl/releases/latest) and download the zip for your architecture:
+   - x64: `jrnl-v<version>-linux-x64.zip`
+   - ARM64: `jrnl-v<version>-linux-arm64.zip`
+2. Extract the zip, then run these commands from the extracted directory:
+
+   ```sh
+   mkdir -p ~/.local/bin
+   mv jrnl ~/.local/bin/jrnl
+   chmod +x ~/.local/bin/jrnl
+   ```
+
+3. Add `~/.local/bin` to your PATH if needed, then verify:
+
+   ```sh
+   export PATH="$HOME/.local/bin:$PATH"
+   jrnl --help
+   ```
+
+## Install on Windows
+
+1. Open the [latest release](https://github.com/benrhughes/jrnl/releases/latest) and download `jrnl-v<version>-win-x64.zip`.
+2. Extract the zip.
+3. Move `jrnl.exe` to a folder on your PATH, such as `%LOCALAPPDATA%\Programs\jrnl`.
+4. Open a new terminal and verify:
+
+   ```powershell
+   jrnl --help
+   ```
