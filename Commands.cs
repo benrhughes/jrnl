@@ -35,6 +35,15 @@ public class Commands
     }
 
     /// <summary>
+    /// Alias for `on-this-day`.
+    /// </summary>
+    /// <param name="date"></param>
+    public void Otd(DateTime? date = null)
+    {
+        OnThisDay(date);
+    }
+
+    /// <summary>
     /// Show all the journal entries for the current date from previous years, or optionally specify a date.
     /// </summary>
     /// <param name="date"></param>
