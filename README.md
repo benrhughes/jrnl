@@ -1,3 +1,5 @@
+![License](https://img.shields.io/badge/license-GPLv2-blue.svg?style=plastic) [![Build and Release](https://github.com/benrhughes/jrnl/actions/workflows/build.yml/badge.svg)](https://github.com/benrhughes/jrnl/actions/workflows/build.yml)
+
 `jrnl` is a cross-platform command-line app for managing daily Markdown journal entries.
 
 ## Install on macOS
