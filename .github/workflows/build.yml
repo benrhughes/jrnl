@@ -53,6 +53,7 @@ jobs:
           --runtime "${{ matrix.rid }}"
           --self-contained true
           --output "artifacts/${{ matrix.rid }}"
+          -p:InformationalVersion="${{ github.ref_name }}"
 
       - name: Package
         shell: pwsh
