@@ -2,7 +2,27 @@
 
 `jrnl` is a cross-platform command-line app for managing daily Markdown journal entries.
 
-## Install on macOS
+## Folder structure and file naming
+jrnl assumes and enforces a standard file layout: yyyy/MM/yyyy-MM-dd.md. New files are created with this format, and all commands (other than `fix-file-names`) deal only with files that match it. 
+
+`fix-file-names` will attempt to find yyyyMMdd*.md files and move them to a new directory with the standard structure and nameing
+
+## Commands
+
+| Command | Description |
+| :--- | :--- |
+| `fix-file-names` | Copies files to a new directory, structuring and naming them based on the date parsed from their filename. |
+| `fix-headers` | Ensures all files that match the `yyyy-MM-dd.md` pattern start with a date header. |
+| `for` | Create or open a journal entry for a specific date (use `jrnl for --date 2026-10-18`). |
+| `on-this-day` | Show all the journal entries for the current date from previous years, or optionally specify a date. |
+| `otd` | Alias for `on-this-day`. |
+| `today` | Create or open a journal entry for today. |
+| `yesterday` | Create or open a journal entry for yesterday. |
+
+
+## Installation
+
+### MacOS
 
 1. Open the [latest release](https://github.com/benrhughes/jrnl/releases/latest) and download the zip for your Mac:
    - Apple Silicon: `jrnl-v<version>-osx-arm64.zip`
@@ -14,8 +34,6 @@
    mv ~/Downloads/jrnl ~/.local/bin/jrnl
    chmod +x ~/.local/bin/jrnl
    ```
-
-   If the zip was extracted somewhere other than `~/Downloads`, replace the source path in the `mv` command.
 
 3. Add `~/.local/bin` to your PATH, if it's not already:
 
@@ -36,7 +54,7 @@
    jrnl --help
    ```
 
-## Install on Linux
+### Linux
 
 1. Open the [latest release](https://github.com/benrhughes/jrnl/releases/latest) and download the zip for your architecture:
    - x64: `jrnl-v<version>-linux-x64.zip`
@@ -56,7 +74,7 @@
    jrnl --help
    ```
 
-## Install on Windows
+### Windows
 
 1. Open the [latest release](https://github.com/benrhughes/jrnl/releases/latest) and download `jrnl-v<version>-win-x64.zip`.
 2. Extract the zip.
