@@ -85,5 +85,5 @@ jrnl assumes and enforces a standard file layout: yyyy/MM/yyyy-MM-dd.md. New fil
    jrnl --help
    ```
 
-   ## AI disclosure
-   All code in this repository is human-written, although LLMs were consulted when researching tooling options etc. 
+## AI disclosure
+All code in this repository is human-written, although LLMs were consulted when researching tooling options etc. 
