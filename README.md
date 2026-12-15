@@ -5,7 +5,7 @@
 ## Folder structure and file naming
 jrnl assumes and enforces a standard file layout: yyyy/MM/yyyy-MM-dd.md. New files are created with this format, and all commands (other than `fix-file-names`) deal only with files that match it. 
 
-`fix-file-names` will attempt to find yyyyMMdd*.md files and move them to a new directory with the standard structure and nameing
+`fix-file-names` will attempt to find yyyyMMdd*.md files and move them to a new directory with the standard structure and naming
 
 ## Commands
 
@@ -84,3 +84,6 @@ jrnl assumes and enforces a standard file layout: yyyy/MM/yyyy-MM-dd.md. New fil
    ```powershell
    jrnl --help
    ```
+
+   ## AI disclosure
+   All code in this repository is human-written, although LLMs were consulted when researching tooling options etc. 
