@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using System.Globalization;
 
@@ -9,10 +10,9 @@ public static class Utils
     {
         DateInfo dateInfo = new(date);
 
-        Directory.CreateDirectory($"{dateInfo.Year}/{dateInfo.Month}");
-
-        if (!File.Exists((string?)dateInfo.FilePath))
+        if (!File.Exists(dateInfo.FilePath))
         {
+            Directory.CreateDirectory($"{dateInfo.Year}/{dateInfo.Month}");
             File.WriteAllLines(dateInfo.FilePath, [dateInfo.Header, Environment.NewLine]);
             Log($"Created new journal file: {dateInfo.FilePath}");
         }
@@ -48,23 +48,24 @@ public static class Utils
 
     public static DateTime? ParseFileDate(string file)
     {
-        var dateString = Path.GetFileNameWithoutExtension(file);
-        return DateTime.TryParseExact(
-                    dateString,
-                    "yyyy-MM-dd",
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.None,
-                    out var date) ? date : null;
+        return ParseDateFromFileName(file, "yyyy-MM-dd");
     }
 
     public static DateTime? ParseLegacyFileDate(string file)
     {
-        var dateString = Path.GetFileNameWithoutExtension(file)[..8];
+        return ParseDateFromFileName(file, "yyyyMMdd");
+    }
+
+    private static DateTime? ParseDateFromFileName(string file, string dateFormat)
+    {
+        var fileName = Path.GetFileNameWithoutExtension(file);
+        var dateString = fileName[..Math.Min(dateFormat.Length, fileName.Length)];
         return DateTime.TryParseExact(
-                    dateString[..8],
-                    "yyyyMMdd",
+                    dateString,
+                    dateFormat,
                     CultureInfo.InvariantCulture,
                     DateTimeStyles.None,
                     out var date) ? date : null;
+
     }
 }
