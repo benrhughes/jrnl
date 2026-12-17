@@ -1,11 +1,17 @@
+# `jrnl`
+
 ![License](https://img.shields.io/badge/license-GPLv2-blue.svg?style=plastic) [![Build and Release](https://github.com/benrhughes/jrnl/actions/workflows/build.yml/badge.svg)](https://github.com/benrhughes/jrnl/actions/workflows/build.yml)
 
 `jrnl` is a cross-platform command-line app for managing daily Markdown journal entries.
 
 ## Folder structure and file naming
-jrnl assumes and enforces a standard file layout: yyyy/MM/yyyy-MM-dd.md. New files are created with this format, and all commands (other than `fix-file-names`) deal only with files that match it. 
+jrnl assumes and enforces a standard file layout: yyyy/MM/yyyy-MM-dd.md. For example:
 
-`fix-file-names` will attempt to find yyyyMMdd*.md files and move them to a new directory with the standard structure and naming
+<img width="222" height="448" alt="image" src="https://github.com/user-attachments/assets/22b8d227-9a18-4e6b-843e-17d095168e26" />
+
+New files are created with this format, and all commands (other than `fix-file-names`) deal only with files that match it. 
+
+`fix-file-names` will attempt to find yyyyMMdd*.md files and move them to a new directory with the standard structure and naming.
 
 ## Commands
 
