@@ -28,6 +28,14 @@ New files are created with this format, and all commands (other than `fix-file-n
 
 ## Installation
 
+### Set your desired editor
+
+Regardless of platform, `jrnl` requires the EDITOR environment variable to be set to the path of the text editor you would like to use. For example, to use `vim` you would:
+```sh
+export EDITOR=/usr/bin/vim
+```
+
+
 ### MacOS
 
 1. Open the [latest release](https://github.com/benrhughes/jrnl/releases/latest) and download the zip for your Mac:
